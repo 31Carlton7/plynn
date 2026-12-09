@@ -8,6 +8,7 @@ import MLXLMCommon
 /// ANE-resident ASR). Every failure mode falls back to the input text.
 public actor LLMFormatter {
     public static let modelID = "mlx-community/Qwen3-4B-Instruct-2507-4bit"
+    static let gpuCacheLimit = 20 * 1024 * 1024
 
     private var model: ModelContainer?
     private var loading = false
@@ -21,11 +22,11 @@ public actor LLMFormatter {
         guard model == nil, !loading else { return }
         loading = true
         defer { loading = false }
-        // MLX keeps freed GPU buffers in a cache that by default may fill most
-        // of RAM. Prompt and KV buffers differ in size every dictation, so the
-        // cache grew ~0.6 GB per polish (11 GB after 15). 20 MB matches the
-        // limit mlx-swift-examples uses for its chat apps.
-        GPU.set(cacheLimit: 20 * 1024 * 1024)
+        // MLX caches freed GPU buffers for reuse, by default up to most of RAM.
+        // Polish buffers rarely match in size, so the cache grew with every
+        // dictation. The limit is process-wide; 20 MB matches mlx-swift-examples'
+        // chat apps.
+        GPU.set(cacheLimit: Self.gpuCacheLimit)
         let container = try await loadModelContainer(id: Self.modelID)
         // One-token warm-up: Metal kernel JIT + weight page-in happen here at
         // launch, not on the user's first dictation.
