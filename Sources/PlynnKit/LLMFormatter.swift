@@ -1,4 +1,5 @@
 import Foundation
+import MLX
 import MLXLLM
 import MLXLMCommon
 
@@ -20,6 +21,11 @@ public actor LLMFormatter {
         guard model == nil, !loading else { return }
         loading = true
         defer { loading = false }
+        // MLX keeps freed GPU buffers in a cache that by default may fill most
+        // of RAM. Prompt and KV buffers differ in size every dictation, so the
+        // cache grew ~0.6 GB per polish (11 GB after 15). 20 MB matches the
+        // limit mlx-swift-examples uses for its chat apps.
+        GPU.set(cacheLimit: 20 * 1024 * 1024)
         let container = try await loadModelContainer(id: Self.modelID)
         // One-token warm-up: Metal kernel JIT + weight page-in happen here at
         // launch, not on the user's first dictation.
