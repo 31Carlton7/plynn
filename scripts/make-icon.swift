@@ -1,4 +1,4 @@
-import SwiftUI
+import AppKit
 import UniformTypeIdentifiers
 
 // Draws Plynn's app icon and every size derived from it.
@@ -6,126 +6,133 @@ import UniformTypeIdentifiers
 //   swift scripts/make-icon.swift
 //
 // Writes scripts/AppIcon.icns, the site's icon, favicons and touch icon, and
-// docs/assets/icon.png. The mark is the menu bar glyph's three bars, drawn as
-// glass over the same dusk gradient the site uses.
+// docs/assets/icon.png. The mark is the menu bar glyph's three bars as solids:
+// a violet front, a lighter top and a deep indigo side, on a dark indigo ground.
 
-let canvas: CGFloat = 1024
-let body: CGFloat = 824          // macOS icon grid: 824 pt body, 100 pt margin
-let corner: CGFloat = 185
-
-func hex(_ v: UInt32, _ a: Double = 1) -> Color {
-    Color(.sRGB, red: Double((v >> 16) & 0xff) / 255, green: Double((v >> 8) & 0xff) / 255,
-          blue: Double(v & 0xff) / 255, opacity: a)
+func rgb(_ v: UInt32) -> CGColor {
+    CGColor(srgbRed: CGFloat((v >> 16) & 0xff) / 255, green: CGFloat((v >> 8) & 0xff) / 255,
+            blue: CGFloat(v & 0xff) / 255, alpha: 1)
 }
 
-/// The square artwork, edge to edge. `simple` drops the fine detail that turns
-/// to mud below 64 px and fattens the bars so they survive at 16 px.
-struct Artwork: View {
-    var simple = false
+let groundTop = rgb(0x1D1B33), groundBottom = rgb(0x0E0D19)
+let front = rgb(0x8B76FF), top = rgb(0xBDAEFF), side = rgb(0x4A31D4)
 
-    var body: some View {
-        ZStack {
-            LinearGradient(colors: [hex(0x232A52), hex(0x11132C), hex(0x090A14)],
-                           startPoint: .top, endPoint: .bottom)
-            dusk
-            bars
+/// The macOS icon outline on the 1024 grid: an 824 pt body whose corners are
+/// superellipse quadrants 270 pt long with exponent 2.6, the same shape as
+/// the system's own icons.
+func squircle(in r: CGRect) -> CGPath {
+    let extent = 270 * r.width / 824, n: CGFloat = 2.6
+    let corners = [(r.maxX - extent, r.minY + extent, 1.0, -1.0), (r.maxX - extent, r.maxY - extent, 1.0, 1.0),
+                   (r.minX + extent, r.maxY - extent, -1.0, 1.0), (r.minX + extent, r.minY + extent, -1.0, -1.0)]
+    let path = CGMutablePath()
+    for (k, (cx, cy, sx, sy)) in corners.enumerated() {
+        for i in 0...90 {
+            let f = CGFloat(i) / 90 * .pi / 2
+            let t = k % 2 == 0 ? .pi / 2 - f : f
+            let point = CGPoint(x: cx + sx * extent * pow(cos(t), 2 / n),
+                                y: cy + sy * extent * pow(sin(t), 2 / n))
+            k == 0 && i == 0 ? path.move(to: point) : path.addLine(to: point)
         }
-        .frame(width: 824, height: 824)
     }
-
-    private var dusk: some View {
-        ZStack {
-            Ellipse().fill(hex(0x2F45C8, 0.5)).frame(width: 840, height: 460).offset(x: 208, y: -390)
-            Ellipse().fill(hex(0xFF7A45, 0.95)).frame(width: 660, height: 420).offset(x: -282, y: 478)
-            Ellipse().fill(hex(0xE2487A, 0.9)).frame(width: 560, height: 340).offset(x: 48, y: 498)
-            Ellipse().fill(hex(0x8A4CE6, 0.95)).frame(width: 540, height: 460).offset(x: 388, y: 388)
-        }
-        .blur(radius: simple ? 60 : 80)
-        .opacity(simple ? 0.75 : 1)
-    }
-
-    private var bars: some View {
-        let width: CGFloat = simple ? 164 : 132
-        let gap: CGFloat = simple ? 58 : 68
-        let heights: [CGFloat] = simple ? [300, 470, 300] : [252, 404, 252]
-        let shape = Bars(width: width, gap: gap, heights: heights)
-        return ZStack {
-            // Light the bars throw onto the glass below them.
-            shape.fill(hex(0xB9A8FF, 0.55)).blur(radius: 40).offset(y: 40)
-            shape.fill(.black.opacity(0.35)).blur(radius: 12).offset(y: 18)
-            shape.fill(LinearGradient(
-                stops: [.init(color: .white, location: 0),
-                        .init(color: hex(0xEDEBFF), location: 0.55),
-                        .init(color: hex(0xC9C2FF), location: 1)],
-                startPoint: .top, endPoint: .bottom))
-            if !simple {
-                // Specular streak down the left of each bar, like light on a glass rod.
-                shape.fill(LinearGradient(
-                    stops: [.init(color: .white.opacity(0), location: 0.05),
-                            .init(color: .white.opacity(0.9), location: 0.22),
-                            .init(color: .white.opacity(0), location: 0.4)],
-                    startPoint: .leading, endPoint: .trailing))
-                    .mask(shape.fill(LinearGradient(colors: [.white, .clear], startPoint: .top, endPoint: .bottom)))
-                    .opacity(0.5)
-                shape.stroke(.white.opacity(0.9), lineWidth: 2)
-            }
-        }
-        .offset(y: -12)  // optical center: the bars read low when truly centered
-    }
+    path.closeSubpath()
+    return path
 }
 
-/// Three capsule bars centered in their rect, the menu bar glyph at icon scale.
-struct Bars: Shape {
-    let width: CGFloat, gap: CGFloat, heights: [CGFloat]
+/// Three capsule bars seen face on, each extruded back along `depthAxis`.
+/// Sizes are in bar widths; the whole mark is scaled to fit `size` points.
+/// `flat` drops the depth, which turns to mud below 64 px.
+func drawBars(_ ctx: CGContext, center: CGPoint, size: CGFloat, flat: Bool) {
+    let width: CGFloat = 1.05, gap: CGFloat = 0.78, depth: CGFloat = flat ? 0 : 0.68
+    let heights: [CGFloat] = [1.85, 3.2, 1.85]
+    let depthAxis = CGVector(dx: cos(CGFloat.pi / 6) * depth, dy: -sin(CGFloat.pi / 6) * depth)
 
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let total = CGFloat(heights.count) * width + CGFloat(heights.count - 1) * gap
-        var x = rect.midX - total / 2
-        for h in heights {
-            path.addPath(Capsule().path(in: CGRect(x: x, y: rect.midY - h / 2, width: width, height: h)))
-            x += width + gap
+    let tallest = heights.max()!
+    let markWidth = 3 * width + 2 * gap + depthAxis.dx, markHeight = tallest - depthAxis.dy
+    let scale = size / max(markWidth, markHeight)
+    ctx.saveGState()
+    ctx.translateBy(x: center.x - markWidth * scale / 2, y: center.y - markHeight * scale / 2 - depthAxis.dy * scale)
+    ctx.scaleBy(x: scale, y: scale)
+
+    for (i, h) in heights.enumerated() {
+        let bar = CGRect(x: CGFloat(i) * (width + gap), y: (tallest - h) / 2, width: width, height: h)
+        let radius = width / 2
+        if !flat {
+            // Centres of the capsule's two round ends, and the same points at the back.
+            let a = CGPoint(x: bar.midX, y: bar.minY + radius), b = CGPoint(x: bar.midX, y: bar.maxY - radius)
+            let a2 = CGPoint(x: a.x + depthAxis.dx, y: a.y + depthAxis.dy)
+            let b2 = CGPoint(x: b.x + depthAxis.dx, y: b.y + depthAxis.dy)
+
+            // The swept solid is the parallelogram through those centres, widened by the radius.
+            let solid = CGMutablePath()
+            solid.addLines(between: [a, a2, b2, b])
+            solid.closeSubpath()
+            ctx.setLineWidth(width)
+            ctx.setLineJoin(.round)
+            ctx.setFillColor(side)
+            ctx.setStrokeColor(side)
+            ctx.addPath(solid)
+            ctx.drawPath(using: .fillStroke)
+
+            // Everything above the depth line through the top end faces up.
+            ctx.saveGState()
+            let far: CGFloat = 100
+            let up = CGMutablePath()
+            up.addLines(between: [CGPoint(x: a.x - depthAxis.dx * far, y: a.y - depthAxis.dy * far),
+                                  CGPoint(x: a.x + depthAxis.dx * far, y: a.y + depthAxis.dy * far),
+                                  CGPoint(x: a.x + depthAxis.dx * far, y: -far),
+                                  CGPoint(x: a.x - depthAxis.dx * far, y: -far)])
+            ctx.addPath(up)
+            ctx.clip()
+            ctx.setFillColor(top)
+            ctx.setStrokeColor(top)
+            ctx.addPath(solid)
+            ctx.drawPath(using: .fillStroke)
+            ctx.restoreGState()
         }
-        return path
+
+        ctx.setFillColor(front)
+        ctx.addPath(CGPath(roundedRect: bar, cornerWidth: radius, cornerHeight: radius, transform: nil))
+        ctx.fillPath()
     }
+    ctx.restoreGState()
 }
 
-/// The macOS icon: artwork in a continuous-corner squircle on the 1024 grid,
-/// with a top rim light and the standard soft drop shadow.
-struct AppIcon: View {
-    var simple = false
-
-    var body: some View {
-        let squircle = RoundedRectangle(cornerRadius: corner, style: .continuous)
-        Artwork(simple: simple)
-            .clipShape(squircle)
-            .overlay(squircle.strokeBorder(LinearGradient(
-                stops: [.init(color: .white.opacity(0.3), location: 0),
-                        .init(color: .white.opacity(0.06), location: 0.25),
-                        .init(color: .white.opacity(0.12), location: 1)],
-                startPoint: .top, endPoint: .bottom), lineWidth: 3))
-            .shadow(color: .black.opacity(0.38), radius: 16, y: 14)
-            .frame(width: canvas, height: canvas)
-    }
+enum Style {
+    case appIcon    // the 1024 icon grid: 100 pt margin and a soft drop shadow
+    case favicon    // the outline edge to edge
+    case square     // full bleed, for iOS to round itself
 }
 
-// MARK: - Output
+/// Renders the icon at `px` pixels, drawn on a 1024 pt canvas with y down.
+func render(_ style: Style, px: Int) -> CGImage {
+    let ctx = CGContext(data: nil, width: px, height: px, bitsPerComponent: 8, bytesPerRow: 0,
+                        space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    ctx.translateBy(x: 0, y: CGFloat(px))
+    ctx.scaleBy(x: CGFloat(px) / 1024, y: -CGFloat(px) / 1024)
 
-@MainActor
-func render(_ view: some View, side: CGFloat, px: Int) -> CGImage {
-    let r = ImageRenderer(content: view.frame(width: side, height: side))
-    r.scale = CGFloat(px) / side
-    guard let cg = r.cgImage else { fatalError("render failed") }
-    return cg
+    let body = style == .appIcon ? CGRect(x: 100, y: 100, width: 824, height: 824) : CGRect(x: 0, y: 0, width: 1024, height: 1024)
+    let outline = style == .square ? CGPath(rect: body, transform: nil) : squircle(in: body)
+    if style == .appIcon {
+        ctx.saveGState()
+        ctx.setShadow(offset: CGSize(width: 0, height: 12 * CGFloat(px) / 1024), blur: 24 * CGFloat(px) / 1024,
+                      color: CGColor(gray: 0, alpha: 0.4))
+        ctx.addPath(outline)
+        ctx.setFillColor(groundBottom)
+        ctx.fillPath()
+        ctx.restoreGState()
+    }
+    ctx.addPath(outline)
+    ctx.clip()
+    let ground = CGGradient(colorsSpace: nil, colors: [groundTop, groundBottom] as CFArray, locations: [0, 1])!
+    ctx.drawLinearGradient(ground, start: CGPoint(x: body.midX, y: body.minY), end: CGPoint(x: body.midX, y: body.maxY), options: [])
+    let flat = px < 64
+    drawBars(ctx, center: CGPoint(x: body.midX, y: body.midY), size: body.width * (flat ? 0.8 : 0.7), flat: flat)
+    return ctx.makeImage()!
 }
 
 func png(_ image: CGImage) -> Data {
-    let data = NSMutableData()
-    guard let d = CGImageDestinationCreateWithData(data, UTType.png.identifier as CFString, 1, nil)
-    else { fatalError("png encoder") }
-    CGImageDestinationAddImage(d, image, nil)
-    CGImageDestinationFinalize(d)
-    return data as Data
+    NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])!
 }
 
 func write(_ image: CGImage, to path: String) {
@@ -150,35 +157,29 @@ func ico(_ images: [CGImage]) -> Data {
     return out
 }
 
-MainActor.assumeIsolated {
-    let fm = FileManager.default
-    let iconset = NSTemporaryDirectory() + "AppIcon.iconset"
-    try? fm.removeItem(atPath: iconset)
-    try! fm.createDirectory(atPath: iconset, withIntermediateDirectories: true)
+let fm = FileManager.default
+let iconset = NSTemporaryDirectory() + "AppIcon.iconset"
+try? fm.removeItem(atPath: iconset)
+try! fm.createDirectory(atPath: iconset, withIntermediateDirectories: true)
 
-    for pt in [16, 32, 128, 256, 512] {
-        for scale in [1, 2] {
-            let px = pt * scale
-            let name = scale == 1 ? "icon_\(pt)x\(pt).png" : "icon_\(pt)x\(pt)@2x.png"
-            write(render(AppIcon(simple: px < 64), side: canvas, px: px), to: "\(iconset)/\(name)")
-        }
+for pt in [16, 32, 128, 256, 512] {
+    for scale in [1, 2] {
+        let name = scale == 1 ? "icon_\(pt)x\(pt).png" : "icon_\(pt)x\(pt)@2x.png"
+        write(render(.appIcon, px: pt * scale), to: "\(iconset)/\(name)")
     }
-    let iconutil = Process()
-    iconutil.executableURL = URL(fileURLWithPath: "/usr/bin/iconutil")
-    iconutil.arguments = ["-c", "icns", iconset, "-o", "scripts/AppIcon.icns"]
-    try! iconutil.run(); iconutil.waitUntilExit()
-
-    let full = render(AppIcon(), side: canvas, px: 1024)
-    write(full, to: "site/assets/icon.png")
-    write(full, to: "docs/assets/icon.png")
-
-    // Browsers show favicons and touch icons edge to edge, so these skip the
-    // icon grid's margin and shadow. iOS rounds the touch icon itself.
-    let tab = RoundedRectangle(cornerRadius: 190, style: .continuous)
-    let favicon = { (px: Int) in render(Artwork(simple: true).clipShape(tab), side: body, px: px) }
-    write(favicon(16), to: "site/assets/favicon-16.png")
-    write(favicon(32), to: "site/assets/favicon-32.png")
-    try! ico([favicon(16), favicon(32), favicon(48)]).write(to: URL(fileURLWithPath: "site/favicon.ico"))
-    write(render(Artwork(), side: body, px: 180), to: "site/assets/apple-touch-icon.png")
-    print("icons written")
 }
+let iconutil = Process()
+iconutil.executableURL = URL(fileURLWithPath: "/usr/bin/iconutil")
+iconutil.arguments = ["-c", "icns", iconset, "-o", "scripts/AppIcon.icns"]
+try! iconutil.run()
+iconutil.waitUntilExit()
+
+let full = render(.appIcon, px: 1024)
+write(full, to: "site/assets/icon.png")
+write(full, to: "docs/assets/icon.png")
+
+write(render(.favicon, px: 16), to: "site/assets/favicon-16.png")
+write(render(.favicon, px: 32), to: "site/assets/favicon-32.png")
+try! ico([16, 32, 48].map { render(.favicon, px: $0) }).write(to: URL(fileURLWithPath: "site/favicon.ico"))
+write(render(.square, px: 180), to: "site/assets/apple-touch-icon.png")
+print("icons written")
