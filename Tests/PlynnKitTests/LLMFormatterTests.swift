@@ -1,3 +1,4 @@
+import MLX
 import XCTest
 @testable import PlynnKit
 
@@ -31,6 +32,19 @@ final class LLMFormatterTests: XCTestCase {
         // Must clean the question, not answer it.
         XCTAssertTrue(out.lowercased().contains("meeting"), "got: \(out)")
         XCTAssertLessThan(out.count, input.count * 2, "answered instead of cleaned: \(out)")
+    }
+
+    func testPolishKeepsGPUCacheCapped() async throws {
+        try requireEnabled()
+        let llm = LLMFormatter()
+        try await llm.ensureLoaded()
+        XCTAssertEqual(GPU.cacheLimit, LLMFormatter.gpuCacheLimit)
+        for input in ["um so ship it friday", "the deck needs three slides intro numbers and asks and uh we should send it to the team before the review on thursday"] {
+            _ = await llm.format(input, tone: .neutral, technical: false)
+        }
+        // The limit is enforced on the next allocation, so one freed buffer can
+        // overshoot it; before the cap this was gigabytes after two polishes.
+        XCTAssertLessThan(GPU.cacheMemory, 256 * 1024 * 1024)
     }
 
     func testNotLoadedFallsBackToInput() async {
