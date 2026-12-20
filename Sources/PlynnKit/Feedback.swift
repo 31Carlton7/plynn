@@ -110,9 +110,11 @@ struct Chime {
     let decay: Double
 }
 
-/// Renders chimes once and plays them through a persistent output engine.
-/// Separate from the recorder's engine — macOS is happy to run both, and this
-/// one stays up so a cue never pays for engine start-up.
+/// Renders chimes once and plays them through its own output engine.
+/// Separate from the recorder's engine — macOS is happy to run both. The engine
+/// stays up between the cues of one dictation so they don't pay for start-up,
+/// then stops: a running output engine holds the audio device open, and
+/// coreaudiod keeps the Mac from idle sleeping for as long as it is.
 @MainActor
 private final class ChimePlayer {
     static let shared = ChimePlayer()
@@ -122,6 +124,10 @@ private final class ChimePlayer {
     private let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 2)!
     private var cache: [String: AVAudioPCMBuffer] = [:]
     private var wired = false
+    private var idleStop: Task<Void, Never>?
+
+    /// How long the engine outlives the last cue.
+    private static let keepAlive: Duration = .seconds(30)
 
     func play(_ chime: Chime, id: String) {
         guard let buffer = cache[id] ?? render(chime) else { return }
@@ -129,6 +135,14 @@ private final class ChimePlayer {
         guard prepared() else { return }
         player.scheduleBuffer(buffer, completionHandler: nil)
         player.play()
+
+        idleStop?.cancel()
+        idleStop = Task { [weak self] in
+            try? await Task.sleep(for: Self.keepAlive)
+            guard !Task.isCancelled, let self else { return }
+            self.player.stop()
+            self.engine.stop()
+        }
     }
 
     /// Lazily wires the graph, and re-starts it if the audio device changed
