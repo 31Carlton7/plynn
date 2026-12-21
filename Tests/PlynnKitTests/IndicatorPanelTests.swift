@@ -4,23 +4,11 @@ import XCTest
 
 @MainActor
 final class IndicatorPanelTests: XCTestCase {
-    func testStationaryOnlyWhileShown() async throws {
+    func testPanelCanReturnToEverySpace() {
         let panel = IndicatorPanel(model: IndicatorModel())
-        XCTAssertFalse(panel.collectionBehavior.contains(.stationary), "before the first show")
-
-        for _ in 1...3 {
-            panel.show()
-            XCTAssertTrue(panel.isVisible)
-            XCTAssertTrue(panel.collectionBehavior.isSuperset(
-                of: [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]))
-
-            panel.hide()
-            try await Task.sleep(for: .seconds(IndicatorPanel.exitDuration + 0.2))
-            XCTAssertFalse(panel.isVisible)
-            XCTAssertTrue(panel.collectionBehavior.isSuperset(
-                of: [.canJoinAllSpaces, .fullScreenAuxiliary]))
-            XCTAssertFalse(panel.collectionBehavior.contains(.stationary), "while hidden")
-        }
+        XCTAssertTrue(panel.collectionBehavior.isSuperset(
+            of: [.canJoinAllSpaces, .fullScreenAuxiliary]))
+        XCTAssertFalse(panel.collectionBehavior.contains(.stationary))
     }
 
     func testShowDuringExitAnimationStaysVisible() async throws {

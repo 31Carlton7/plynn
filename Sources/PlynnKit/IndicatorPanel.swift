@@ -64,7 +64,10 @@ public final class IndicatorPanel: NSPanel {
             backing: .buffered, defer: false)
         isFloatingPanel = true
         level = .floating
-        collectionBehavior = Self.hiddenBehavior
+        // Never `.stationary`: when a full-screen Space closes, macOS moves a
+        // hidden stationary window onto one Space and leaves it there, so
+        // every later show is invisible on the others.
+        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         becomesKeyOnlyIfNeeded = true
         backgroundColor = .clear
         hasShadow = false
@@ -76,12 +79,6 @@ public final class IndicatorPanel: NSPanel {
     public override var canBecomeKey: Bool { false }
     public override var canBecomeMain: Bool { false }
 
-    /// `.stationary` keeps the pill up in Mission Control, but only while it is
-    /// shown. When a full-screen Space closes, macOS moves a hidden stationary
-    /// window onto one Space and never puts it back on the others, so every
-    /// later show would land on that Space alone.
-    static let hiddenBehavior: NSWindow.CollectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-
     static let exitDuration = 0.16
     /// Bumped by every show and hide, so a hide's delayed orderOut can tell
     /// the panel was shown again while it waited.
@@ -92,7 +89,6 @@ public final class IndicatorPanel: NSPanel {
         model.isVisible = true
         positionBottomCenter()
         orderFrontRegardless()
-        collectionBehavior = Self.hiddenBehavior.union(.stationary)
         if !model.isPresented {
             // Render the phase the caller just set before the entrance starts,
             // so that change lands unanimated.
@@ -110,7 +106,6 @@ public final class IndicatorPanel: NSPanel {
             guard let self, self.generation == hiding else { return }
             self.model.isVisible = false
             self.orderOut(nil)
-            self.collectionBehavior = Self.hiddenBehavior
         }
     }
 
