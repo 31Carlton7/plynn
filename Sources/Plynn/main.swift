@@ -107,10 +107,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         secureWatcher.onChange = { [weak self] on in
             guard let self else { return }
             dispatch(.secureInputChanged(on))
-            if on {
+            // A meeting keeps recording through a password field, so its pill stays.
+            if on, session.state != .meeting {
                 model.phase = .secure
                 panel.show()
-            } else {
+            } else if !on, model.phase == .secure {
                 panel.hide()
             }
             refreshStatusIcon()
