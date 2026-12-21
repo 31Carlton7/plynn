@@ -4,8 +4,6 @@ import XCTest
 
 @MainActor
 final class IndicatorPanelTests: XCTestCase {
-    /// macOS strands a hidden `.stationary` window on one Space when a
-    /// full-screen Space closes, and the next show is invisible everywhere else.
     func testStationaryOnlyWhileShown() async throws {
         let panel = IndicatorPanel(model: IndicatorModel())
         XCTAssertFalse(panel.collectionBehavior.contains(.stationary), "before the first show")
