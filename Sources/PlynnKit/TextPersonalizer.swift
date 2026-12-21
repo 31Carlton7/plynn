@@ -35,10 +35,15 @@ public enum DictionaryCorrector {
         var result = text
         for term in terms where !term.text.isEmpty {
             // Aliases plus the canonical spelling itself (fixes casing).
-            for variant in term.aliases + [term.text] where !variant.isEmpty {
+            for variant in term.aliases + [term.text]
+            where result.range(of: variant, options: .caseInsensitive) != nil {
                 let isCaseVariantOfTerm =
                     variant.caseInsensitiveCompare(term.text) == .orderedSame
                 if !isCaseVariantOfTerm, dictionary.contains(variant.lowercased()) { continue }
+                if isCaseVariantOfTerm, isSharedWithOrdinaryWord(term) {
+                    result = capitalizeNames(term.text, in: result)
+                    continue
+                }
                 let pattern = "\\b" + NSRegularExpression.escapedPattern(for: variant) + "\\b"
                 result = result.replacingOccurrences(
                     of: pattern,
@@ -47,6 +52,35 @@ public enum DictionaryCorrector {
             }
         }
         return result
+    }
+
+    /// "Will" or "Compass". A term entered in lowercase has no capital to decide.
+    private static func isSharedWithOrdinaryWord(_ term: PersonalStore.Term) -> Bool {
+        term.text != term.text.lowercased() && NameUsage.isOrdinaryWord(term.text)
+    }
+
+    /// Canonical casing for a term that is also an ordinary word ("Will"):
+    /// lowercase uses that read as the word are left alone. One that already
+    /// has a capital was heard as a name or starts a sentence.
+    private static func capitalizeNames(_ name: String, in text: String) -> String {
+        var result = text
+        for range in occurrences(of: name, in: text).reversed()
+        where text[range] != name.lowercased() || NameUsage.isName(range, in: text) {
+            result.replaceSubrange(range, with: name)
+        }
+        return result
+    }
+
+    private static func occurrences(of word: String, in text: String) -> [Range<String.Index>] {
+        let pattern = "\\b" + NSRegularExpression.escapedPattern(for: word) + "\\b"
+        var found: [Range<String.Index>] = []
+        while let range = text.range(
+            of: pattern, options: [.regularExpression, .caseInsensitive],
+            range: (found.last?.upperBound ?? text.startIndex)..<text.endIndex)
+        {
+            found.append(range)
+        }
+        return found
     }
 
     /// The ASR near-miss band, scaled to term length. Two edits on a short term
@@ -64,7 +98,9 @@ public enum DictionaryCorrector {
     /// A term is relevant when some transcript word is within the near-miss
     /// band of the term or one of its aliases. A real English word is never a
     /// near-miss: "way" is one edit from "Jay" in most transcripts, but the
-    /// speaker said "way". Same rule `correct` applies to aliases.
+    /// speaker said "way". Same rule `correct` applies to aliases. A term that
+    /// is itself an ordinary word counts only where it reads as the name, or
+    /// "I will go" would have the prompt ask for "Will".
     public static func relevantTerms(
         for text: String, terms: [PersonalStore.Term], limit: Int = 12,
         commonWords: Set<String>? = nil
@@ -81,7 +117,10 @@ public enum DictionaryCorrector {
             return variants.contains { variant in
                 let allowed = matchDistance(variant)
                 return words.contains { word in
-                    if word == variant { return true }
+                    if word == variant {
+                        return !isSharedWithOrdinaryWord(term) || occurrences(of: variant, in: text)
+                            .contains { NameUsage.isName($0, in: text) }
+                    }
                     if dictionary.contains(word) { return false }
                     return abs(word.count - variant.count) <= allowed
                         && CorrectionLearner.editDistance(word, variant) <= allowed

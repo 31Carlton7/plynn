@@ -1,0 +1,342 @@
+# word: sentence. Where the word is a name it has a capital. All invented.
+will: I will go to the store after lunch.
+will: Can you ask Will to go to the store?
+will: The build will finish in ten minutes.
+will: I think that will work, but check with Will first.
+will: How long will it take to load?
+will: Tell Will that the meeting moved to Friday.
+will: She left it out of her will.
+will: I had dinner with Will and his brother last night.
+will: The user will probably never notice.
+will: Yesterday Will said the demo went fine.
+will: Everything will work out in the end.
+will: I sent the deck to Will.
+will: You will not need a password.
+will: Did Will ever reply to your email?
+will: What will the new version look like?
+will: I'm pretty sure Will is on vacation this week.
+will: Those changes will be in the next release.
+will: Hey Will, are you free tomorrow?
+will: My calendar will remind me an hour before.
+will: Let Will know that I'm running behind.
+will: Nothing will change for existing customers.
+will: I will see if Will can join the call.
+will: Where will you be staying next week?
+will: We should invite Will and Sarah to dinner.
+will: Their agents will only read the first page.
+will: I borrowed this charger from Will.
+will: He did it against his will.
+will: Apparently Will has two dogs now.
+will: If it breaks, will you fix it?
+will: Is Will coming to practice tonight?
+will: That will always be my favorite song.
+will: Remind Will to bring the projector.
+will: It will, I promise.
+will: After the update the page will load faster.
+will: Ask Will which train he is taking.
+will: We will let you know by Monday.
+will: I left my umbrella at the office and Will found it.
+will: What time will dinner be ready?
+will: I think we should thank Will for the ride.
+will: The new hire will need a laptop.
+will: Has Will seen the final version?
+will: Do you think it will snow tonight?
+will: Give Will the spare key.
+will: This will only take a minute.
+will: The car belongs to Will.
+will: I will tell Will when you arrive.
+will: Will said he will be there by six.
+mark: Can you mark this task as done?
+mark: I need to talk to Mark about the budget.
+mark: Put a check mark next to each item.
+mark: We should ask Mark if he has the keys.
+mark: Please mark the date on your calendar.
+mark: I think Mark sent the invoice already.
+mark: They left a mark on the wall.
+mark: I'm meeting Mark and Lisa for coffee.
+mark: Make sure you mark it as read.
+mark: The package was delivered to Mark by accident.
+mark: You missed the mark on that one.
+mark: Has Mark finished the drawings yet?
+mark: Teachers mark the essays on Sunday.
+mark: Let Mark pick the restaurant.
+mark: Did you mark the box for overnight shipping?
+mark: I'm sure Mark can fix the printer.
+mark: The scratch left a small mark.
+mark: The tickets are with Mark.
+grace: She handled the whole thing with grace.
+grace: Can you send the photos to Grace?
+grace: There is a grace period of thirty days.
+grace: I told Grace we would be late.
+grace: He has the grace to admit it.
+grace: Yesterday Grace showed me the new office.
+grace: They fell from grace pretty quickly.
+grace: I'm going to the concert with Grace and Tom.
+grace: We say grace before we eat.
+grace: I sat with Grace during the show.
+grace: The dancers moved with such grace.
+grace: Did Grace leave her umbrella here?
+grace: By the grace of the landlord we got another week.
+grace: Please give Grace my number.
+grace: The landlord gave us a grace period.
+grace: Has Grace picked a date?
+grace: The team accepted the loss with grace.
+grace: Ask Grace what she wants for lunch.
+hope: I hope you have a great weekend.
+hope: Did you invite Hope to the party?
+hope: We still have some hope of winning.
+hope: I think Hope is running the workshop.
+hope: Let's hope it doesn't rain.
+hope: Can you ask Hope for the address?
+hope: There is no hope for that old laptop.
+hope: I got a call from Hope this morning.
+hope: My only hope is the backup drive.
+hope: We're picking up Hope from the airport.
+hope: They hope to open in the spring.
+hope: Does Hope like spicy food?
+hope: I really hope so.
+hope: Remind Hope to lock the door.
+hope: We hope to see you soon.
+hope: I promised Hope a ride home.
+hope: There is still hope.
+hope: I'm sure Hope can explain it better.
+may: You may want to check the settings.
+may: I asked May to review the draft.
+may: It may rain later today.
+may: My sister May lives in Boston.
+may: This may or may not be true.
+may: Can you give this to May?
+may: We may need a bigger room.
+may: I heard May got the job.
+may: He may already know about it.
+may: I'm going shopping with May after work.
+may: The store may close early.
+may: Did May find her passport?
+may: There may be another way to do it.
+may: Let May decide which color to use.
+may: That may be the best option.
+may: I'm writing a card for May.
+may: You may leave early today.
+may: Ask May if the shop is open.
+bill: Can you pay the bill before Friday?
+bill: I had lunch with Bill yesterday.
+bill: They will bill us at the end of the month.
+bill: Tell Bill that the plumber is here.
+bill: The electric bill was huge this month.
+bill: I think Bill knows the answer.
+bill: The senate passed a new bill today.
+bill: Can you ask Bill to call me back?
+bill: The bill came to forty dollars.
+bill: We should invite Bill to the barbecue.
+bill: Who is paying the hospital bill?
+bill: Is Bill still working at the bank?
+bill: You can bill the client directly.
+bill: I got these tomatoes from Bill and Nancy.
+bill: The water bill is due on Tuesday.
+bill: I'm sure Bill can lend us a ladder.
+bill: Did you get a bill from the dentist?
+bill: Thank Bill for the flowers.
+rose: He gave her a single rose.
+rose: Can you tell Rose that dinner is ready?
+rose: Prices rose by ten percent last year.
+rose: I'm going to visit Rose this weekend.
+rose: The sun rose just after six.
+rose: I think Rose has the tickets.
+rose: She planted a rose bush in the garden.
+rose: We got a card from Rose and her husband.
+rose: The temperature rose quickly in the afternoon.
+rose: Is Rose feeling better today?
+rose: I bought a rose for the table.
+rose: Let Rose choose the movie.
+rose: Everyone rose to their feet.
+rose: I left the keys with Rose.
+rose: The bread rose overnight.
+rose: Ask Rose which one she likes.
+rose: There was a rose on every table.
+rose: The blue coat belongs to Rose.
+jack: You need a jack to change the tire.
+jack: Can you ask Jack to bring the speakers?
+jack: The headphone jack is broken.
+jack: I went hiking with Jack on Sunday.
+jack: He is a jack of all trades.
+jack: I think Jack is still asleep.
+jack: Don't let them jack up the price.
+jack: Tell Jack I said hello.
+jack: Plug it into the audio jack.
+jack: Did Jack fix the sink?
+jack: We used a jack to lift the car.
+jack: The kids are staying with Jack tonight.
+jack: He played the jack of hearts.
+jack: Remind Jack to water the plants.
+jack: The car jack is in the trunk.
+jack: Thank Jack for the help yesterday.
+jack: I lost the adapter for the headphone jack.
+jack: Has Jack eaten yet?
+art: She studied art in college.
+art: I need to call Art about the contract.
+art: The art on the wall is beautiful.
+art: I think Art is retiring next year.
+art: We need new cover art for the album.
+art: Can you ask Art to sign the form?
+art: He collects modern art.
+art: We had breakfast with Art this morning.
+art: Good design is an art.
+art: Is Art coming to the game?
+art: The museum has a lot of art from Japan.
+art: I got this advice from Art years ago.
+art: My daughter loves art class.
+art: Let Art know the truck is here.
+art: The hotel lobby is full of modern art.
+art: Thank Art for the tickets.
+art: Her art sells for a lot of money.
+art: I'm sure Art can find the address.
+drew: She drew a picture of the house.
+drew: Can you send Drew the file?
+drew: We drew a lot of attention at the event.
+drew: I told Drew about the change.
+drew: He drew the logo by hand.
+drew: I think Drew wants to join us.
+drew: They drew names out of a hat.
+drew: Let me check with Drew first.
+drew: The kids drew on the sidewalk.
+drew: Is Drew bringing the cooler?
+drew: I drew a map for you.
+drew: The jacket belongs to Drew.
+drew: The show drew a big crowd.
+drew: Remind Drew to charge the camera.
+drew: My son drew this for you.
+drew: Ask Drew which team won.
+drew: The match ended when they drew level.
+drew: The green bike belongs to Drew.
+pat: Give the dog a pat on the head.
+pat: I'm waiting on Pat to approve it.
+pat: You should pat the chicken dry.
+pat: Can you ask Pat where the forms are?
+pat: He gave me a pat on the back.
+pat: I think Pat already left.
+pat: Just pat it down with a towel.
+pat: I sat next to Pat at the wedding.
+pat: She gave the horse a gentle pat.
+pat: Is Pat in the office today?
+pat: Remember to pat your pockets for the keys.
+pat: These cookies are from Pat.
+pat: I pat the baby until she falls asleep.
+pat: Let Pat handle the refund.
+pat: He deserves a pat on the back.
+pat: Has Pat signed the lease?
+pat: Pat the fish dry and then season it.
+pat: Thank Pat for the cookies.
+frank: Let me be frank with you.
+frank: I talked to Frank about the lease.
+frank: We had a frank conversation about money.
+frank: I think Frank is running late.
+frank: To be frank, I didn't like the movie.
+frank: Can you tell Frank to park in the back?
+frank: Her answer was very frank.
+frank: We are staying with Frank for the weekend.
+frank: He was frank about the risks.
+frank: Is Frank driving us home?
+frank: I appreciate your frank feedback.
+frank: This desk was built by Frank.
+frank: She is always frank with her patients.
+frank: Remind Frank to send the photos.
+frank: Can I be frank about the design?
+frank: Ask Frank which exit to take.
+frank: It was a frank discussion.
+frank: The boat belongs to Frank.
+faith: You have to have a little faith.
+faith: Can you ask Faith for the report?
+faith: I lost faith in the process.
+faith: I met Faith at the conference.
+faith: They acted in good faith.
+faith: I think Faith is in the other room.
+faith: His faith is important to him.
+faith: This package is for Faith.
+faith: I have faith that it will work.
+faith: Is Faith singing at the wedding?
+faith: It takes a leap of faith.
+faith: We're having coffee with Faith at ten.
+faith: People of every faith are welcome.
+faith: Let Faith try the blue one.
+faith: She has a lot of faith in the team.
+faith: Thank Faith for the lovely gift.
+faith: My faith in the system is gone.
+faith: Has Faith booked the hotel?
+joy: The kids were jumping for joy.
+joy: Can you call Joy before noon?
+joy: It was a joy to work with you.
+joy: I think Joy made the cake.
+joy: That song brings me so much joy.
+joy: I'm having lunch with Joy tomorrow.
+joy: The joy on her face was obvious.
+joy: Tell Joy the package arrived.
+joy: Cooking is a real joy for me.
+joy: Did Joy feed the cat?
+joy: She cried tears of joy.
+joy: I got a postcard from Joy last week.
+joy: He finds joy in small things.
+joy: Remind Joy about the dentist.
+joy: What a joy to see you again.
+joy: Ask Joy which cake to order.
+joy: The puppy is a bundle of joy.
+joy: I'm sure Joy can pick up the kids.
+chase: The dog likes to chase the cat.
+chase: Can you ask Chase to send his slides?
+chase: It was a long car chase.
+chase: I played golf with Chase last week.
+chase: Don't chase every new idea.
+chase: I think Chase left his jacket here.
+chase: Let's cut to the chase.
+chase: Tell Chase we are leaving at noon.
+chase: The police gave chase on foot.
+chase: Is Chase bringing his guitar?
+chase: I had to chase the bus this morning.
+chase: We're carpooling with Chase on Monday.
+chase: You should chase your dreams.
+chase: Let Chase drive for a while.
+chase: We watched the chase on the news.
+chase: Thank Chase for the ride.
+chase: I don't want to chase them for the money.
+chase: The red truck belongs to Chase.
+grant: We applied for a grant last month.
+grant: I spoke to Grant about the schedule.
+grant: Can you grant me access to the folder?
+grant: I think Grant is the new manager.
+grant: The grant covers travel and housing.
+grant: Can you ask Grant to unlock the door?
+grant: They will grant the request tomorrow.
+grant: I got a message from Grant today.
+grant: The school won a research grant.
+grant: Did Grant finish painting the fence?
+grant: Please grant permission to the camera.
+grant: I'm sharing a room with Grant.
+grant: The judge may grant an extension.
+grant: Remind Grant to return the ladder.
+grant: The museum got a grant from the city.
+grant: Ask Grant which room we booked.
+grant: Can you grant him an extra day?
+grant: I'm sure Grant can cover the shift.
+clerk: The clerk at the store was helpful.
+clerk: We use Clerk for authentication.
+clerk: I asked the clerk for a receipt.
+clerk: Can you look at how Clerk handles sessions?
+clerk: She works as a clerk at the court.
+clerk: The login page is built with Clerk.
+clerk: A clerk helped me find the right size.
+clerk: Is Clerk down right now?
+clerk: The hotel clerk gave us a map.
+clerk: Can we switch from Clerk to something cheaper?
+clerk: The clerk stamped our passports.
+clerk: The sign in form comes from Clerk.
+compass: You need a map and a compass.
+compass: I found the apartment on Compass.
+compass: The compass points north.
+compass: Can you check if Compass has the listing?
+compass: He lost his moral compass.
+compass: She works at Compass in New York.
+compass: My phone has a compass in it.
+compass: Is Compass hiring agents?
+compass: The hikers followed the compass home.
+compass: We listed the house with Compass.
+compass: Bring a compass and some water.
+compass: The agent from Compass called back.
