@@ -212,33 +212,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     .map(AudioLevel.normalized)
                 Task { @MainActor in self?.model.push(levels: points) }
             }
-            do {
-                try r.start()
-            } catch {
-                // A reconfiguring device (FaceTime/Zoom grabbing the mic) can
-                // fail the first open; one retry after a beat usually catches
-                // the settled format.
-                NSLog("plynn: mic error \(error) — retrying")
-                usleep(250_000)
-                do {
-                    try r.start()
-                } catch {
-                    NSLog("plynn: mic unavailable \(error)")
-                    dispatch(.transcriptionFailed("Microphone unavailable"))
+            r.start { [weak self, weak r] error in
+                NSLog("plynn: mic unavailable \(error)")
+                Task { @MainActor in
+                    guard let self, let r, self.recorder === r else { return }
+                    self.dispatch(.transcriptionFailed("Microphone unavailable"))
                 }
             }
 
         case .stopAndTranscribe:
-            let samples = recorder?.stop() ?? []
+            let finishedRecorder = recorder
+            let finishedChunks = chunkContinuation
             recorder = nil
-            releasedAt = .now
-            chunkContinuation?.finish()
             chunkContinuation = nil
+            releasedAt = .now
             model.phase = .transcribing
             Feedback.play(.stop)
             startTranscribeWatchdog()
-            lastCaptureSeconds = Double(samples.count) / 16_000
-            NSLog("plynn: captured %.1fs", lastCaptureSeconds)
             let feedTask = feedTask
             let engine = sessionEngine
             let formatter = formatter
@@ -251,6 +241,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             pendingFileCandidates = nil
             let bundleID = context.bundleID
             Task {
+                let samples = await finishedRecorder?.stop() ?? []
+                finishedChunks?.finish()
+                lastCaptureSeconds = Double(samples.count) / 16_000
+                NSLog("plynn: captured %.1fs", lastCaptureSeconds)
                 await feedTask?.value  // all chunks fed, in order
                 if let transcriptionReleaseAt {
                     NSLog("plynn: [fn-release-to-feed %@]",
@@ -347,12 +341,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             pendingContext = nil
             pendingFileCandidates?.cancel()
             pendingFileCandidates = nil
-            let discarded = recorder?.stop() ?? []
+            let discardedRecorder = recorder
+            recorder = nil
             // Stay silent for the sub-minHold taps that also discard — including
             // the first half of a hands-free double-tap, where a cancel cue
             // immediately before the lock cue would just sound like a stutter.
-            if Double(discarded.count) / 16_000 > 0.35 { Feedback.play(.cancel) }
-            recorder = nil
+            Task {
+                let discarded = await discardedRecorder?.stop() ?? []
+                if Double(discarded.count) / 16_000 > 0.35 { Feedback.play(.cancel) }
+            }
             chunkContinuation?.finish()
             chunkContinuation = nil
             feedTask?.cancel()
