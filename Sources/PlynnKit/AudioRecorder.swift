@@ -52,15 +52,22 @@ public enum AudioError: Error {
 }
 
 /// Taps the default input device, converts to 16 kHz mono Float32.
-/// start() spins up the engine; stop() tears it down and returns all samples.
+/// start() opens the device in the background; stop() closes it and returns
+/// all samples.
 ///
 /// When another app engages voice processing on the shared input (FaceTime,
 /// Zoom), CoreAudio reconfigures the device and AVAudioEngine posts a
 /// configuration-change notification that silently stops the running graph.
 /// We observe it and re-arm the tap so capture survives the reconfiguration.
-public final class AudioRecorder {
+public final class AudioRecorder: @unchecked Sendable {
+    /// Opening a microphone can block for seconds (an iPhone over Continuity
+    /// takes 2–6), so devices are opened and closed here, one at a time. On the
+    /// main thread the wait held up the hotkey tap, and a triple-tap was missed.
+    private static let deviceQueue = DispatchQueue(label: "co.charmtechnologies.plynn.microphone")
+
     private let engine = AVAudioEngine()
     private var samples: [Float] = []
+    private var stopRequested = false
     private let lock = NSLock()
     private var configObserver: NSObjectProtocol?
 
@@ -68,19 +75,50 @@ public final class AudioRecorder {
     /// feeds both the streaming transcriber and the UI level meter.
     public var onChunk: (([Float]) -> Void)?
 
-    public init() {}
+    /// Replaces the hardware open in tests.
+    private let openDevice: (() throws -> Void)?
 
-    public func start() throws {
-        samples.removeAll(keepingCapacity: true)
+    public init() { openDevice = nil }
+
+    init(openDevice: @escaping () throws -> Void) { self.openDevice = openDevice }
+
+    /// Returns at once. `onFailure` runs on the device queue, and only if the
+    /// microphone still won't open on a second try.
+    public func start(onFailure: @escaping @Sendable (Error) -> Void) {
+        Self.deviceQueue.async { [self] in
+            guard !hasStopRequest else { return }
+            do {
+                try open()
+            } catch {
+                // A reconfiguring device (FaceTime/Zoom grabbing the mic) can
+                // fail the first open; one retry after a beat usually catches
+                // the settled format.
+                NSLog("plynn: mic error \(error) — retrying")
+                usleep(250_000)
+                guard !hasStopRequest else { return }
+                do { try open() } catch { onFailure(error) }
+            }
+        }
+    }
+
+    private func open() throws {
+        if let openDevice { return try openDevice() }
         try armAndStart()
         // A device reconfiguration (another app grabbing/releasing the mic)
         // stops the engine without an error; rebuild the graph when it does.
         configObserver = NotificationCenter.default.addObserver(
             forName: .AVAudioEngineConfigurationChange, object: engine, queue: nil
         ) { [weak self] _ in
-            guard let self else { return }
-            try? self.armAndStart()
+            Self.deviceQueue.async {
+                guard let self, !self.hasStopRequest else { return }
+                try? self.armAndStart()
+            }
         }
+    }
+
+    private var hasStopRequest: Bool {
+        lock.lock(); defer { lock.unlock() }
+        return stopRequested
     }
 
     /// Install the tap for the current hardware format and (re)start the engine.
@@ -106,14 +144,29 @@ public final class AudioRecorder {
         try engine.start()
     }
 
-    public func stop() -> [Float] {
-        if let configObserver {
-            NotificationCenter.default.removeObserver(configObserver)
-            self.configObserver = nil
+    /// Closes the microphone and returns everything it captured. A recorder is
+    /// used once: an open still waiting its turn is skipped.
+    public func stop() async -> [Float] {
+        requestStop()
+        return await withCheckedContinuation { continuation in
+            Self.deviceQueue.async { [self] in
+                close()
+                lock.lock(); defer { lock.unlock() }
+                continuation.resume(returning: samples)
+            }
         }
+    }
+
+    private func requestStop() {
+        lock.lock(); defer { lock.unlock() }
+        stopRequested = true
+    }
+
+    private func close() {
+        guard let configObserver else { return }  // never opened
+        NotificationCenter.default.removeObserver(configObserver)
+        self.configObserver = nil
         engine.inputNode.removeTap(onBus: 0)
         engine.stop()
-        lock.lock(); defer { lock.unlock() }
-        return samples
     }
 }
