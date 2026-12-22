@@ -24,11 +24,12 @@ public actor Transcriber {
     /// 16 kHz mono Float32 samples in, transcript out.
     public func transcribe(samples: [Float]) async throws -> String {
         let m = try await loadedManager()
-        var padded = samples
-        if padded.count < Self.minSamples {
-            padded = [Float](repeating: 0, count: Self.leadInSamples) + padded
-            padded += [Float](repeating: 0, count: Self.minSamples - padded.count)
-        }
-        return try await m.transcribe(padded)
+        return try await m.transcribe(Self.padded(samples))
+    }
+
+    static func padded(_ samples: [Float]) -> [Float] {
+        guard samples.count < minSamples else { return samples }
+        let led = [Float](repeating: 0, count: leadInSamples) + samples
+        return led + [Float](repeating: 0, count: max(0, minSamples - led.count))
     }
 }
