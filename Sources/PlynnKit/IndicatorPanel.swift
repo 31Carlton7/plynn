@@ -64,7 +64,10 @@ public final class IndicatorPanel: NSPanel {
             backing: .buffered, defer: false)
         isFloatingPanel = true
         level = .floating
-        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
+        // Never `.stationary`: when a full-screen Space closes, macOS moves a
+        // hidden stationary window onto one Space and leaves it there, so
+        // every later show is invisible on the others.
+        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         becomesKeyOnlyIfNeeded = true
         backgroundColor = .clear
         hasShadow = false
